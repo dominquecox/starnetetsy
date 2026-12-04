@@ -2,7 +2,7 @@
 
 > Codename: **Hivecraft** (placeholder). The real name comes out of the research phase (§3.3).
 > Status: draft for a new private repo. Nothing here depends on the StarNet fork.
-> Date: 2026-12-04
+> Date: 2026-12-04 (v0.3)
 
 ### Decisions log
 | # | Decision | Date |
@@ -13,6 +13,8 @@
 | D4 | **ElevenLabs** is in scope for audio: marketing videos and audio digital products (§4.4) | 2026-12-04 |
 | D5 | **Trial with digital products; architect for print-on-demand (POD)** from day one | 2026-12-04 |
 | D6 | **Product/brand name is chosen from research output**, behind a trademark gate | 2026-12-04 |
+| D7 | Owner has **Canva Pro** (connector verified: brand kits and brand templates readable) and **ElevenLabs Pro** | 2026-12-04 |
+| D8 | POD provider shortlist: **Printful or Printify**, decided in M6 | 2026-12-04 |
 
 ---
 
@@ -215,8 +217,11 @@ picks.
   account (OAuth). Tools used: `generate-image`, `create-design`, `edit-design`,
   `create-design-from-brand-template`, `autofill-design`, `list-brand-kits`, `export-design`,
   `upload-asset-from-url`, `create-video`.
-- **Plan check:** brand templates, autofill and some AI features need a paid Canva plan
-  (Pro/Teams; some API features are Enterprise-only). Confirm on your account in M2.
+- **Plan check (D7):** owner is on Canva Pro. Verified 2026-12-04 through the Canva connector:
+  brand kits can be listed and brand templates found. Each new shop gets its own brand kit
+  (Gate E). Still to verify in M1: whether `autofill-design` works on Pro (in the public API
+  it has been Enterprise-only). If it doesn't, the Mockup Artist uses `create-design` plus
+  `edit-design` on a duplicated template instead of autofill.
 - **Fallback:** the Canva Connect REST API (needs its own app registration), or Gemini image
   generation plus our own compositing for mockups.
 - **License guard (important):** Canva's content license does not allow reselling Canva
@@ -238,15 +243,26 @@ picks.
   dashboard.
 - **What it doesn't do:** Etsy plays listing videos **without sound** (at last check), so
   audio adds nothing to the listing video itself.
-- **License:** commercial use of generated audio needs a paid ElevenLabs plan. Record the plan
-  tier in the artifact metadata for every sold audio product.
+- **License (D7):** owner is on ElevenLabs Pro, a paid tier that includes commercial use of
+  generated audio. Record the plan tier and voice ID in each sold audio product's provenance.
+  Use only stock or owned voices; never clone a real person's voice without written consent.
+- **Budget:** Pro has a monthly character/credit allowance. The ledger tracks usage, and the
+  Audio Producer stops at 80% of the month's allowance unless approved (Gate D).
 - API key in the keychain; character usage goes to the ledger.
 
 ### 4.5 POD provider (phase 2, D5)
 - `PodProvider` interface: `listBlanks()`, `getPrintSpec(blankId)`, `createProduct()`,
   `generateMockups()`, `publishToEtsy()`, `getOrders()`, `getCosts()`.
-- First adapter is chosen after research (Printify, Printful or Gelato). All three have
-  REST APIs and Etsy sync.
+- **Shortlist (D8): Printful or Printify.** Both have REST APIs, mockup generation and Etsy
+  integration. Rough trade-off to confirm with real quotes in M6:
+  | | Printful | Printify |
+  |---|---|---|
+  | Model | Own print facilities | Marketplace of print partners |
+  | Base cost | Usually higher | Usually lower; varies by partner |
+  | Quality/consistency | More consistent | Varies by partner |
+  | Branding extras | Custom labels, pack-ins | Fewer |
+  The M6 comparison runs the chosen niche's top 5 products through both providers' cost APIs
+  and picks on margin after shipping, plus sample-order quality.
 - Margin rule: Pricing Analyst must clear a target margin **after** base cost, shipping, Etsy
   transaction and processing fees, and the listing fee; otherwise the product is dropped.
 
@@ -371,10 +387,11 @@ if a file is marked third-party without a matching notice entry.
 Resolved: language (D1), design engine (D2), model provider (D3), audio (D4), digital vs POD
 (D5), naming process (D6).
 
+Resolved since v0.2: Canva and ElevenLabs plans (D7), POD shortlist (D8).
+
 Still open:
-1. **Canva plan tier** on your account: decides whether brand-template autofill is available
-   (M1 check).
-2. **POD provider** (Printify, Printful or Gelato): decided in M6 from research data.
-3. **ElevenLabs plan**: needed before selling any audio product.
-4. **Desktop wrapper** in M7, or stay web-on-localhost.
-5. **Selling the harness itself** (§10): pricing and channel.
+1. **Canva autofill on Pro**: verify in M1; a fallback is defined in §4.2.
+2. **Printful vs Printify**: decided in M6 from real cost quotes and sample orders.
+3. **Desktop wrapper** in M7, or stay web-on-localhost.
+4. **Selling the harness itself** (§10): pricing and channel.
+5. **New repo name**: a working name until research picks the brand.
